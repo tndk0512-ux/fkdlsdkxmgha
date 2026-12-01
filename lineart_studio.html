@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LINEART STUDIO</title>
+<style>
+:root{--bg:#f6f5f7;--panel:#fff;--ink:#28252b;--muted:#817b85;--line:#e9e5eb;--accent:#dc8caf;--accent2:#f8e7ef;--dark:#342e36;--good:#2f8a67;--shadow:0 10px 35px #3323330c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans KR",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}.logo{width:37px;height:37px;border-radius:12px;background:var(--accent2);display:grid;place-items:center;color:#a94e76;font-size:20px;font-weight:800}
+.brand b{font-size:16px;letter-spacing:.5px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
+.navlabel{font-size:10px;color:#aaa2ac;letter-spacing:1.6px;font-weight:800;padding:0 10px;margin-bottom:-12px}
+.nav{display:grid;gap:6px}.nav button{background:transparent;text-align:left;padding:12px 13px;border-radius:11px;color:#69636d;display:flex;align-items:center;gap:11px;font-size:13px}
+.nav button.active{background:var(--accent2);color:#9c496d;font-weight:800}.nav .ico{width:18px;text-align:center;font-size:16px}
+.sidebar-foot{margin-top:auto;background:#faf7f9;border:1px solid var(--line);border-radius:13px;padding:13px;font-size:11px;color:var(--muted);line-height:1.6}
+.sidebar-foot b{color:var(--ink);display:block;font-size:12px;margin-bottom:4px}
+.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px}
+.breadcrumb{font-size:13px;color:var(--muted)}.breadcrumb b{color:var(--ink)}
+.status{font-size:11px;color:var(--good);background:#eaf6f0;padding:7px 11px;border-radius:30px;display:flex;align-items:center;gap:7px}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:#4ca77e}
+.content{max-width:1450px;margin:auto;padding:30px 34px 50px}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;gap:16px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:#b56c8d;font-weight:800;margin-bottom:8px}
+h1{font-size:27px;margin:0;letter-spacing:-1px} .sub{font-size:13px;color:var(--muted);margin-top:8px}
+.page{display:none}.page.active{display:block}
+.btn{padding:10px 15px;border-radius:10px;background:var(--accent);color:#fff;font-weight:750;font-size:12px;box-shadow:0 4px 10px #dc8caf33}
+.btn:hover{filter:brightness(.97)}.btn.secondary{background:#f4f1f4;color:#5e5661;box-shadow:none}.btn.outline{background:#fff;color:#6c626d;border:1px solid var(--line);box-shadow:none}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:18px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.cardhead{padding:17px 19px;border-bottom:1px solid #f0edf1;display:flex;align-items:center;justify-content:space-between}
+.cardhead h3{font-size:13px;margin:0}.muted{color:var(--muted);font-size:11px}
+.canvas-area{padding:18px}.drop{min-height:330px;border:1.5px dashed #dfcbd5;background:#fcfafb;border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.drop.drag{background:#fff0f6;border-color:var(--accent)}.drop img,.drop canvas{display:block;max-width:100%;max-height:560px;object-fit:contain}
+.empty{text-align:center;padding:35px 15px}.uploadicon{width:54px;height:54px;border-radius:17px;background:var(--accent2);display:grid;place-items:center;font-size:24px;margin:0 auto 15px;color:#a84f76}
+.empty b{font-size:14px}.empty p{font-size:11px;color:var(--muted);line-height:1.7}
+.empty .btn{margin-top:8px}.filemeta{font-size:11px;color:var(--muted);margin-top:11px;display:flex;justify-content:space-between;gap:8px}
+.sidecol{display:grid;gap:16px}.settings{padding:18px}.settings h3{font-size:13px;margin:0 0 17px}
+.field{margin:0 0 17px}.field:last-child{margin-bottom:0}.fieldtop{display:flex;justify-content:space-between;font-size:11px;font-weight:750;margin-bottom:9px}
+.fieldtop span:last-child{color:#ad6383;font-variant-numeric:tabular-nums}
+select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#514a54;font-size:12px}
+input[type=range]{width:100%;accent-color:var(--accent)}.hint{font-size:10px;color:var(--muted);line-height:1.6;margin-top:6px}
+.toggleline{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-top:16px}
+.switch{appearance:none;width:35px;height:20px;background:#ddd6de;border-radius:20px;position:relative;cursor:pointer;transition:.2s}
+.switch:checked{background:var(--accent)}.switch:after{content:"";position:absolute;width:14px;height:14px;top:3px;left:3px;background:white;border-radius:50%;transition:.2s}.switch:checked:after{left:18px}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap}.actionrow .btn{flex:1}
+.previewcard{margin-top:18px}.previewgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
+.mini-preview{min-width:0}.mini-preview label{font-size:10px;color:var(--muted);display:block;margin:0 0 8px}.mini-box{height:180px;background:repeating-conic-gradient(#f3f0f2 0% 25%,#fff 0% 50%) 50%/16px 16px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mini-box img,.mini-box canvas{max-width:100%;max-height:100%;object-fit:contain}.mini-box span{font-size:10px;color:#aaa}
+.settings-page{max-width:760px}.settings-card{padding:22px;margin-bottom:16px}.settings-card h3{font-size:14px;margin:0 0 7px}.settings-card p{font-size:11px;color:var(--muted);line-height:1.7;margin:0 0 18px}
+.inputlabel{font-size:11px;font-weight:750;display:block;margin:13px 0 7px}.textinput{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-size:12px;outline:none}.textinput:focus,select:focus{border-color:var(--accent)}
+.notice{background:#fff8fb;border:1px solid #f0dce5;border-radius:10px;padding:12px;font-size:11px;line-height:1.7;color:#76616d;margin-top:14px}
+.rowbetween{display:flex;align-items:center;justify-content:space-between;gap:12px}.tag{font-size:10px;background:#f3f0f3;padding:5px 8px;border-radius:20px;color:#706873}
+.preview-page-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.preview-large{min-height:420px;padding:15px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#f3f0f2 0% 25%,#fff 0% 50%) 50%/20px 20px;border-radius:12px}.preview-large img,.preview-large canvas{max-width:100%;max-height:600px;object-fit:contain}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#302a32;color:#fff;padding:11px 16px;border-radius:10px;font-size:12px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+@media(max-width:950px){.app{grid-template-columns:75px 1fr}.sidebar{padding:20px 10px;align-items:center}.brand{padding:0}.brand .brandtext,.navlabel,.nav button .navtext,.sidebar-foot{display:none}.nav{width:100%}.nav button{justify-content:center;padding:13px 5px}.workspace{grid-template-columns:1fr}.sidecol{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.app{display:block}.sidebar{height:62px;position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;justify-content:space-between;padding:8px 13px}.brand .brandtext{display:block}.nav{display:flex;width:auto}.nav button{padding:9px}.nav button .navtext{display:none}.topbar{height:50px;padding:0 16px}.content{padding:22px 14px}.pagehead{align-items:flex-start;flex-direction:column}.sidecol{grid-template-columns:1fr}.previewgrid,.preview-page-grid{grid-template-columns:1fr}.drop{min-height:250px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">L</div><div class="brandtext"><b>LINEART STUDIO</b><small>IMAGE CONVERTER</small></div></div>
+ <div class="navlabel">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="editor"><span class="ico">✦</span><span class="navtext">라인아트 변환</span></button>
+  <button data-page="preview"><span class="ico">▣</span><span class="navtext">미리보기</span></button>
+ </nav>
+ <div class="navlabel">PREFERENCES</div>
+ <nav class="nav"><button data-page="api"><span class="ico">⚙</span><span class="navtext">API 설정</span></button></nav>
+ <div class="sidebar-foot"><b>LOCAL PROCESSING</b>기본 변환은 브라우저 안에서 처리됩니다. 사진은 서버로 전송되지 않습니다.</div>
+</aside>
+<main class="main">
+ <div class="topbar"><div class="breadcrumb">Studio / <b id="crumb">라인아트 변환</b></div><div class="status">로컬 모드 작동 중</div></div>
+ <div class="content">
+  <section class="page active" id="page-editor">
+   <div class="pagehead"><div><div class="eyebrow">CREATIVE WORKSPACE</div><h1>사진을 라인아트로</h1><div class="sub">이미지를 불러오고 원하는 선화 스타일로 변환해 보세요.</div></div><button class="btn outline" id="clearBtn">초기화 ↺</button></div>
+   <div class="workspace">
+    <div>
+     <div class="card">
+      <div class="cardhead"><h3>이미지 업로드</h3><span class="tag">JPG · PNG · WEBP</span></div>
+      <div class="canvas-area">
+       <div class="drop" id="drop">
+        <div class="empty" id="empty"><div class="uploadicon">＋</div><b>사진을 여기에 놓아주세요</b><p>파일을 끌어다 놓거나 아래 버튼을 눌러<br>컴퓨터에서 이미지를 선택하세요.</p><button class="btn" id="chooseBtn">이미지 불러오기</button></div>
+        <img id="sourceImg" alt="원본 이미지" hidden>
+       </div>
+       <input type="file" id="fileInput" accept="image/*" hidden>
+       <div class="filemeta"><span id="filename">선택된 이미지 없음</span><span id="dimensions">최대 2000px로 처리</span></div>
+      </div>
+     </div>
+     <div class="card previewcard">
+      <div class="cardhead"><h3>결과 비교</h3><span class="muted">원본 / 변환 결과</span></div>
+      <div class="previewgrid">
+       <div class="mini-preview"><label>ORIGINAL</label><div class="mini-box" id="miniOriginal"><span>원본 미리보기</span></div></div>
+       <div class="mini-preview"><label>LINEART</label><div class="mini-box" id="miniResult"><span>변환 결과 미리보기</span></div></div>
+      </div>
+     </div>
+    </div>
+    <div class="sidecol">
+     <div class="card">
+      <div class="cardhead"><h3>변환 설정</h3><span class="tag">LOCAL</span></div>
+      <div class="settings">
+       <div class="field"><div class="fieldtop"><label for="style">선화 스타일</label></div><select id="style"><option value="clean">깔끔한 라인아트</option><option value="pencil">연필 스케치</option><option value="bold">굵은 외곽선</option><option value="soft">부드러운 선화</option></select></div>
+       <div class="field"><div class="fieldtop"><label for="threshold">선 검출 강도</label><span id="thresholdV">42</span></div><input id="threshold" type="range" min="8" max="140" value="42"><div class="hint">값이 낮을수록 더 많은 윤곽선이 나타납니다.</div></div>
+       <div class="field"><div class="fieldtop"><label for="thickness">선 굵기</label><span id="thicknessV">1</span></div><input id="thickness" type="range" min="1" max="4" value="1"></div>
+       <div class="field"><div class="fieldtop"><label for="contrast">대비</label><span id="contrastV">1.2</span></div><input id="contrast" type="range" min=".6" max="2.4" step=".1" value="1.2"></div>
+       <div class="toggleline"><label for="invert">흑백 반전</label><input class="switch" id="invert" type="checkbox"></div>
+       <div class="actionrow" style="margin-top:20px"><button class="btn" id="convertBtn" disabled>✦ 변환하기</button><button class="btn secondary" id="downloadBtn" disabled>↓ PNG 저장</button></div>
+      </div>
+     </div>
+     <div class="card settings">
+      <h3>빠른 안내</h3><div class="hint">① 사진을 업로드하세요.<br>② 스타일과 선 검출 강도를 조절하세요.<br>③ 변환 결과를 확인하고 PNG로 저장하세요.</div>
+      <div class="notice">API를 연결하지 않아도 기본 이미지 변환 기능을 사용할 수 있습니다.</div>
+     </div>
+    </div>
+   </div>
+  </section>
+  <section class="page" id="page-api">
+   <div class="pagehead"><div><div class="eyebrow">PREFERENCES</div><h1>API 설정</h1><div class="sub">외부 API 사용 여부와 연결 정보를 관리하는 화면입니다.</div></div><span class="tag">선택 기능</span></div>
+   <div class="settings-page">
+    <div class="card settings-card">
+     <div class="rowbetween"><h3>API 연결</h3><span class="tag">기본값: OFF</span></div>
+     <p>현재 라인아트 변환은 API 없이 브라우저에서 작동합니다. 아래 항목은 향후 외부 이미지 처리 API를 연결할 때 사용할 설정 UI입니다.</p>
+     <div class="toggleline"><div><b>API 사용 활성화</b><div class="hint">활성화 설정만 저장합니다. 이 파일에는 실제 API 호출 기능이 포함되어 있지 않습니다.</div></div><input class="switch" type="checkbox" id="apiEnabled"></div>
+     <label class="inputlabel" for="provider">API 제공자</label><select id="provider"><option value="custom">사용자 지정 API</option><option value="openai">OpenAI (연결 코드 별도 필요)</option><option value="other">기타</option></select>
+     <label class="inputlabel" for="endpoint">API 엔드포인트 URL</label><input class="textinput" id="endpoint" placeholder="https://api.example.com/..." autocomplete="off">
+     <label class="inputlabel" for="apiKey">API 키</label><input class="textinput" id="apiKey" type="password" placeholder="API 키를 입력하세요" autocomplete="off">
+     <div class="hint">보안 안내: 입력한 키는 이 브라우저의 로컬 저장소에만 저장됩니다. 공용 컴퓨터에서는 저장하지 마세요. 실제 서비스 배포 시에는 서버 측 프록시를 사용하는 것이 안전합니다.</div>
+     <div class="actionrow" style="margin-top:18px"><button class="btn" id="saveApi">설정 저장</button><button class="btn secondary" id="clearApi">입력 정보 지우기</button></div>
+     <div class="notice" id="apiNotice">API OFF — 로컬 변환 기능을 사용하고 있습니다. API 키를 입력해도 외부 요청은 발생하지 않습니다.</div>
+    </div>
+    <div class="card settings-card"><h3>현재 작동 방식</h3><p style="margin-bottom:0">사진은 브라우저의 Canvas 이미지 처리 기능으로 분석하여 흑백 윤곽선을 생성합니다. 네트워크 전송, 계정 생성, API 인증이 필요하지 않습니다.</p></div>
+   </div>
+  </section>
+  <section class="page" id="page-preview">
+   <div class="pagehead"><div><div class="eyebrow">OUTPUT PREVIEW</div><h1>프로그램 미리보기</h1><div class="sub">업로드한 원본과 최종 라인아트 이미지를 크게 확인할 수 있습니다.</div></div><button class="btn" id="previewDownload" disabled>↓ PNG 다운로드</button></div>
+   <div class="preview-page-grid">
+    <div class="card"><div class="cardhead"><h3>원본 이미지</h3><span class="tag">ORIGINAL</span></div><div class="canvas-area"><div class="preview-large" id="largeOriginal"><span class="muted">이미지를 업로드해 주세요.</span></div></div></div>
+    <div class="card"><div class="cardhead"><h3>라인아트 결과</h3><span class="tag">OUTPUT</span></div><div class="canvas-area"><div class="preview-large" id="largeResult"><span class="muted">변환 결과가 여기에 표시됩니다.</span></div></div></div>
+   </div>
+  </section>
+ </div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let originalCanvas=null,resultCanvas=null,currentName='lineart';
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function showIn(box,el){box.innerHTML='';box.appendChild(el)}
+function cloneCanvas(c){const n=document.createElement('canvas');n.width=c.width;n.height=c.height;n.getContext('2d').drawImage(c,0,0);return n}
+function setPage(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));$('crumb').textContent={editor:'라인아트 변환',api:'API 설정',preview:'미리보기'}[name]}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
+$('chooseBtn').onclick=()=>$('fileInput').click();
+$('fileInput').addEventListener('change',e=>{if(e.target.files[0])loadImage(e.target.files[0])});
+const drop=$('drop');
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drag')});
+drop.addEventListener('dragleave',()=>drop.classList.remove('drag'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drag');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadImage(f);else toast('이미지 파일을 선택해 주세요.')});
+function loadImage(file){
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{
+  const max=2000,s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
+  originalCanvas=document.createElement('canvas');originalCanvas.width=w;originalCanvas.height=h;originalCanvas.getContext('2d').drawImage(img,0,0,w,h);
+  $('empty').hidden=true;$('sourceImg').hidden=true;showIn(drop,cloneCanvas(originalCanvas));
+  $('filename').textContent=file.name;$('dimensions').textContent=w+' × '+h+' px';
+  showIn($('miniOriginal'),cloneCanvas(originalCanvas));showIn($('largeOriginal'),cloneCanvas(originalCanvas));
+  $('convertBtn').disabled=false;render();URL.revokeObjectURL(url);toast('이미지를 불러왔습니다.');
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('이미지를 열 수 없습니다.')};img.src=url;
+}
+function grayscale(d){const a=new Float32Array(d.length/4);for(let i=0;i<a.length;i++){let p=i*4;a[i]=.299*d[p]+.587*d[p+1]+.114*d[p+2]}return a}
+function render(){
+ if(!originalCanvas)return;
+ const w=originalCanvas.width,h=originalCanvas.height,g=grayscale(originalCanvas.getContext('2d').getImageData(0,0,w,h).data),edges=new Float32Array(w*h);
+ const th=+$('threshold').value,contrast=+$('contrast').value,style=$('style').value;
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+  let i=y*w+x,a=g[i-w-1],b=g[i-w],c=g[i-w+1],d=g[i-1],f=g[i+1],q=g[i+w-1],r=g[i+w],s=g[i+w+1];
+  let gx=-a+c-2*d+2*f-q+s,gy=-a-2*b-c+q+2*r+s;
+  edges[i]=Math.min(255,Math.hypot(gx,gy)/4*contrast);
+ }
+ let line=edges,thick=+$('thickness').value;
+ for(let t=1;t<thick;t++){let next=new Float32Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){let m=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)m=Math.max(m,line[(y+dy)*w+x+dx]);next[y*w+x]=m}line=next}
+ resultCanvas=document.createElement('canvas');resultCanvas.width=w;resultCanvas.height=h;let ctx=resultCanvas.getContext('2d'),out=ctx.createImageData(w,h),invert=$('invert').checked;
+ for(let i=0;i<w*h;i++){
+  let edge=line[i],v;
+  if(style==='pencil'){v=255-(edge>th?Math.min(190,(edge-th)*1.65):0)-(255-g[i])*.12;v=255-(255-Math.max(0,Math.min(255,v)))*.78}
+  else if(style==='soft'){v=edge>th*1.15?35:edge>th*.7?150:255}
+  else if(style==='bold'){v=edge>th*.62?0:255}
+  else{v=edge>th?0:255}
+  if(invert)v=255-v;let p=i*4;out.data[p]=out.data[p+1]=out.data[p+2]=v;out.data[p+3]=255;
+ }
+ ctx.putImageData(out,0,0);
+ showIn($('miniResult'),cloneCanvas(resultCanvas));showIn($('largeResult'),cloneCanvas(resultCanvas));
+ $('convertBtn').disabled=false;$('downloadBtn').disabled=false;$('previewDownload').disabled=false;
+}
+$('convertBtn').onclick=()=>{render();toast('라인아트 변환이 완료되었습니다.')};
+['threshold','thickness','contrast'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'V').textContent=$(id).value;if(originalCanvas)render()}));
+['style','invert'].forEach(id=>$(id).addEventListener('change',()=>{if(originalCanvas)render()}));
+function download(){if(!resultCanvas)return;let a=document.createElement('a');a.download='lineart-'+Date.now()+'.png';a.href=resultCanvas.toDataURL('image/png');a.click();toast('PNG 저장을 시작했습니다.')}
+$('downloadBtn').onclick=download;$('previewDownload').onclick=download;
+$('clearBtn').onclick=()=>{originalCanvas=resultCanvas=null;$('fileInput').value='';$('empty').hidden=false;drop.innerHTML='';drop.appendChild($('empty'));$('filename').textContent='선택된 이미지 없음';$('dimensions').textContent='최대 2000px로 처리';$('miniOriginal').innerHTML='<span>원본 미리보기</span>';$('miniResult').innerHTML='<span>변환 결과 미리보기</span>';$('largeOriginal').innerHTML='<span class="muted">이미지를 업로드해 주세요.</span>';$('largeResult').innerHTML='<span class="muted">변환 결과가 여기에 표시됩니다.</span>';$('convertBtn').disabled=$('downloadBtn').disabled=$('previewDownload').disabled=true;toast('작업 화면을 초기화했습니다.')};
+// API settings: explicitly settings-only; no external requests are made.
+const apiFields=['apiEnabled','provider','endpoint','apiKey'];
+function loadApi(){try{let s=JSON.parse(localStorage.getItem('lineartApiSettings')||'{}');if(s.apiEnabled!==undefined)$('apiEnabled').checked=s.apiEnabled;if(s.provider)$('provider').value=s.provider;if(s.endpoint)$('endpoint').value=s.endpoint;if(s.apiKey)$('apiKey').value=s.apiKey;updateApiNotice()}catch(e){}}
+function updateApiNotice(){$('apiNotice').textContent=$('apiEnabled').checked?'API 설정 활성화됨 — 실제 API 호출은 아직 구현되어 있지 않습니다. 로컬 변환은 계속 사용할 수 있습니다.':'API OFF — 로컬 변환 기능을 사용하고 있습니다. API 키를 입력해도 외부 요청은 발생하지 않습니다.'}
+$('saveApi').onclick=()=>{const s={apiEnabled:$('apiEnabled').checked,provider:$('provider').value,endpoint:$('endpoint').value,apiKey:$('apiKey').value};try{localStorage.setItem('lineartApiSettings',JSON.stringify(s));updateApiNotice();toast('API 설정을 이 브라우저에 저장했습니다.')}catch(e){toast('브라우저 저장에 실패했습니다.')}};
+$('clearApi').onclick=()=>{apiFields.forEach(id=>{if(id==='apiEnabled')$(id).checked=false;else if(id==='provider')$(id).value='custom';else $(id).value=''});localStorage.removeItem('lineartApiSettings');updateApiNotice();toast('API 입력 정보를 지웠습니다.')};
+$('apiEnabled').addEventListener('change',updateApiNotice);loadApi();
+</script>
+</body>
+</html>
